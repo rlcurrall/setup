@@ -4,9 +4,9 @@ rex.bind("alt+j", "pane.focus", { direction = "down" })
 rex.bind("alt+k", "pane.focus", { direction = "up" })
 rex.bind("alt+l", "pane.focus", { direction = "right" })
 
--- Open an agent in a new pane, tab, or session, starting in the focused
+-- Open a terminal command in a new pane, tab, or session, starting in the focused
 -- pane's directory.
-local function agent_launcher(label, title, command)
+local function terminal_launcher(label, title, command)
   return function(ctx)
     local where = rex.ui.pick({
       title = "Open " .. title .. " in",
@@ -81,7 +81,7 @@ rex.action({
   title = "Claude (Skip Permissions)",
   description = "Open claude --dangerously-skip-permissions in the focused pane's directory.",
   keywords = "claude ai agent dangerously skip permissions",
-  run = agent_launcher("claude", "Claude", { "claude", "--dangerously-skip-permissions" }),
+  run = terminal_launcher("claude", "Claude", { "claude", "--dangerously-skip-permissions" }),
 })
 
 rex.action({
@@ -89,5 +89,35 @@ rex.action({
   title = "Codex",
   description = "Open codex in the focused pane's directory.",
   keywords = "codex openai ai agent",
-  run = agent_launcher("codex", "Codex", { "codex" }),
+  run = terminal_launcher("codex", "Codex", { "codex" }),
+})
+
+rex.action({
+  name = "ladybird_terminal",
+  title = "Ladybird (Terminal)",
+  description = "Open a URL in Ladybird's headless terminal mode.",
+  keywords = "ladybird browser web url headless terminal",
+  run = function(ctx)
+    local url = rex.ui.input({
+      title = "Open URL in Ladybird",
+      placeholder = "https://example.com",
+      confirm = "Open URL",
+    })
+    if url == nil then
+      return
+    end
+    url = url:match("^%s*(.-)%s*$")
+    if url == "" then
+      return
+    end
+    if not url:match("^[%a][%w+.-]*://") then
+      url = "https://" .. url
+    end
+
+    return terminal_launcher("ladybird", "Ladybird", {
+      "/Applications/Ladybird.app/Contents/MacOS/Ladybird",
+      "--headless=terminal",
+      url,
+    })(ctx)
+  end,
 })

@@ -36,6 +36,7 @@
       "ghostty"
       "helium-browser"
       "hyperkey"
+      "ladybird"
       "localsend"
       "pinta"
       "raycast"
