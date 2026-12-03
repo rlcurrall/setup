@@ -4,16 +4,12 @@ rex.bind("alt+j", "pane.focus", { direction = "down" })
 rex.bind("alt+k", "pane.focus", { direction = "up" })
 rex.bind("alt+l", "pane.focus", { direction = "right" })
 
--- Open Claude Code in a new pane, tab, or session, starting in the focused
+-- Open an agent in a new pane, tab, or session, starting in the focused
 -- pane's directory.
-rex.action({
-  name = "claude_yolo",
-  title = "Claude (Skip Permissions)",
-  description = "Open claude --dangerously-skip-permissions in the focused pane's directory.",
-  keywords = "claude ai agent dangerously skip permissions",
-  run = function(ctx)
+local function agent_launcher(label, title, command)
+  return function(ctx)
     local where = rex.ui.pick({
-      title = "Open Claude in",
+      title = "Open " .. title .. " in",
       items = {
         { id = "pane", title = "Pane", subtitle = "Split right of the focused pane", icon = "terminal" },
         { id = "tab", title = "Tab", subtitle = "New tab in this session", icon = "plus" },
@@ -42,9 +38,9 @@ rex.action({
     local layout = {
       block = {
         flavor = "com.superlogical.terminal.shell",
-        label = "claude",
+        label = label,
         options = {
-          command = { "claude", "--dangerously-skip-permissions" },
+          command = command,
           cwd = cwd,
           interactive = true,
         },
@@ -63,19 +59,35 @@ rex.action({
     elseif where == "tab" then
       return rex.call("session.new_window", {
         session_id = ctx.session_id,
-        window_label = "claude",
+        window_label = label,
         layout = layout,
       })
     end
 
-    local label = cwd:match("([^/]+)/*$") or "claude"
+    local directory = cwd:match("([^/]+)/*$") or label
     local res, err = rex.call("session.create", {
-      label = "claude " .. label,
-      initial_windows = { { window_label = "claude", layout = layout } },
+      label = label .. " " .. directory,
+      initial_windows = { { window_label = label, layout = layout } },
     })
     if res then
       rex.client.queue("session.select", { session_id = res.session_id })
     end
     return res, err
-  end,
+  end
+end
+
+rex.action({
+  name = "claude_yolo",
+  title = "Claude (Skip Permissions)",
+  description = "Open claude --dangerously-skip-permissions in the focused pane's directory.",
+  keywords = "claude ai agent dangerously skip permissions",
+  run = agent_launcher("claude", "Claude", { "claude", "--dangerously-skip-permissions" }),
+})
+
+rex.action({
+  name = "codex",
+  title = "Codex",
+  description = "Open codex in the focused pane's directory.",
+  keywords = "codex openai ai agent",
+  run = agent_launcher("codex", "Codex", { "codex" }),
 })
