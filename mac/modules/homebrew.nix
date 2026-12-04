@@ -21,7 +21,6 @@
       "powershell"
       "pulumi"
       "sqlcmd"
-      "tailscale"
     ];
     casks = [
       "1password"
@@ -42,7 +41,6 @@
       "raycast"
       "spotify"
       "tableplus"
-      "tailscale-app"
       "typora"
       "visual-studio-code"
       "vivaldi"
